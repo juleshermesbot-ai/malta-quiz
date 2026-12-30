@@ -25,3 +25,7 @@ In testmodus werkt die 30 dagen. Wil je hem langer gebruiken? Zet dan bij *Realt
 ```json
 { "rules": { "games": { ".read": true, ".write": true } } }
 ```
+
+## Oud & Nieuw Quiz
+- Groot scherm: https://juleshermesbot-ai.github.io/malta-quiz/oudnieuw/scherm.html
+- De databaseregels staan in `oudnieuw/firebase-regels.json`.
