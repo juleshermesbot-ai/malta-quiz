@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Vragen aanpassen</title><link rel="stylesheet" href="stijl.css">
+<style>
+header{position:sticky;top:0;z-index:2;background:var(--diep);padding:14px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header h1{font-size:28px;margin-right:auto}#st{font-weight:700}
+main{max-width:980px;margin:24px auto 80px;padding:0 20px;display:grid;gap:18px}
+article{background:var(--vlak);border-radius:20px;padding:20px;display:grid;gap:14px}
+.r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.r h2{font-size:24px;margin-right:auto}.r button{background:var(--bg);color:var(--ink);padding:8px 14px;font-weight:650}
+.o{display:grid;grid-template-columns:1fr 1fr;gap:10px}.o label{display:flex;gap:10px;align-items:center;border-radius:14px;padding:8px 12px}.o input[type=radio],input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#fff}
+.v{display:grid;grid-template-columns:1fr 110px;gap:12px}.v label,.l{display:grid;gap:5px;font-size:15px;color:var(--zacht)}textarea{resize:vertical}
+img{max-height:150px;border-radius:10px}small{color:var(--zacht);font-size:14px}@media(max-width:640px){.o,.v{grid-template-columns:1fr}}
+video{max-height:220px;max-width:100%;border-radius:10px}.mis{color:#ffb3a8;font-weight:700}.keus{background:var(--diep);padding:14px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--vlak)}.keus[hidden]{display:none}
+</style></head><body><header><h1>Vragen aanpassen</h1><span id="st" role="status"></span><button class="stil" id="bw">Bewaar als bestand</button><button class="stil" id="hl">Bestand openen</button><a class="stil" href="scherm.html" style="background:var(--rood);color:#24040f">Naar de quiz</a></header>
+<div class="keus" hidden><span></span><button data-k="bij">Erbij zetten</button><button data-k="ver" class="stil">Alles vervangen</button><button data-k="nee" class="stil">Annuleren</button></div>
+<main id="m"></main><script type="module">
+import{laad,bewaar,standaard,mist,mediaGet,mediaZet,mediaWeg,mediaLijst,nieuwId,esc}from'./data.js';
+const m=document.getElementById('m'),st=document.getElementById('st'),keus=document.querySelector('.keus'),U=new Map();let V=await laad(),wacht,binnen=null;
+const zeg=t=>st.textContent=t;
+const sla=async()=>{clearTimeout(wacht);wacht=0;try{await bewaar(V);zeg('Opgeslagen')}catch(e){zeg('Opslaan lukt niet in deze browser')}};
+const later=()=>{zeg('Opslaan…');clearTimeout(wacht);wacht=setTimeout(sla,400)};
+addEventListener('pagehide',()=>{if(wacht)sla()});
+document.querySelector('header a').onclick=async e=>{if(!wacht)return;e.preventDefault();await sla();location='scherm.html'};
+async function url(v){if(!v.media)return'';if(!U.has(v.media.id)){const b=await mediaGet(v.media.id);if(b)U.set(v.media.id,URL.createObjectURL(b))}return U.get(v.media.id)||''}
+async function draw(){for(const v of V)await url(v);m.innerHTML=V.map((v,i)=>{const u=v.media&&U.get(v.media.id),heeft=v.media||v.foto;return`<article data-n="${i}"><div class="r"><h2>Vraag ${i+1}</h2><span class="mis">${mist(v)?'Doet nog niet mee: '+mist(v):''}</span><button data-a="op" ${i?'':'disabled'}>Omhoog</button><button data-a="neer" ${i<V.length-1?'':'disabled'}>Omlaag</button><button data-a="weg">Verwijderen</button></div>
+<label class="l">Vraag<textarea rows="2" maxlength="300" data-f="vraag">${esc(v.vraag)}</textarea></label>
+<small>Klik het rondje aan bij het goede antwoord.</small><div class="o">${v.opties.map((o,j)=>`<label class="k${j}"><input type="radio" name="g${i}" value="${j}" ${v.goed===j?'checked':''} aria-label="Antwoord ${'ABCD'[j]} is goed"><input maxlength="90" data-o="${j}" value="${esc(o)}" aria-label="Antwoord ${'ABCD'[j]}"></label>`).join('')}</div>
+<div class="r"><button data-a="media" style="background:var(--rood);color:#24040f">${heeft?'Andere foto of video':'Foto of video toevoegen'}</button>${heeft?'<button data-a="mediaweg">Foto of video weghalen</button>':''}<button data-a="${v.opties.length>2?'twee':'vier'}">${v.opties.length>2?'Maak er waar / niet waar van':'Maak er 4 antwoorden van'}</button><label class="r"><input type="checkbox" data-f="dubbel" ${v.dubbel?'checked':''}>Dubbele punten</label></div>
+${u?(v.media.type==='video'?`<video src="${u}" controls preload="metadata"></video>`:`<img alt="" src="${u}">`):v.foto?`<img alt="" src="fotos/${encodeURIComponent(v.foto)}">`:''}
+<div class="v"><label>Uitleg na het antwoord (mag leeg)<input maxlength="300" data-f="uitleg" value="${esc(v.uitleg)}"></label><label>Seconden<input type="number" min="5" max="120" data-f="tijd" value="${+v.tijd||20}"></label></div>
+<div class="v" style="grid-template-columns:1fr 1fr"><label>Ronde<input maxlength="40" data-f="ronde" value="${esc(v.ronde)}"></label><label>Emoji in plaats van foto (mag leeg)<input maxlength="40" data-f="emoji" value="${esc(v.emoji)}"></label></div></article>`}).join('')+`<button id="nieuw">Nieuwe vraag</button><button id="wis" class="stil">Alle vragen wissen en leeg beginnen</button><button id="std" class="stil">Mijn 20 voorbeeldvragen erbij zetten</button>`}
+m.oninput=e=>{const t=e.target,a=t.closest('article');if(!a)return;const v=V[a.dataset.n];if(t.dataset.o)v.opties[t.dataset.o]=t.value;else if(t.type==='radio')v.goed=+t.value;else if(t.dataset.f)v[t.dataset.f]=t.type==='checkbox'?t.checked:t.dataset.f==='tijd'?Math.min(120,Math.max(5,+t.value||20)):t.value;
+  a.querySelector('.mis').textContent=mist(v)?'Doet nog niet mee: '+mist(v):'';later()};
+m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='nieuw'){V.push({ronde:V.at(-1)?.ronde||'',vraag:'',opties:['','','',''],goed:0,tijd:20,uitleg:'',foto:'',emoji:''});await draw();const a=m.querySelectorAll('article');a[a.length-1].querySelector('textarea').focus();return later()}
+  if(b.id==='std'){V.push(...await standaard());later();return draw()}
+  if(b.id==='wis'){if(!b.dataset.z){b.dataset.z=1;b.textContent='Zeker weten? Klik nog eens';return}V=[];await sla();await ruim();return draw()}
+  const i=+b.closest('article').dataset.n,v=V[i],a=b.dataset.a;
+  if(a==='media')return kies(v);
+  if(a==='op')V.splice(i-1,0,V.splice(i,1)[0]);if(a==='neer')V.splice(i+1,0,V.splice(i,1)[0]);
+  if(a==='weg'){if(!b.dataset.z){b.dataset.z=1;b.textContent='Zeker weten?';return}V.splice(i,1)}
+  if(a==='mediaweg'){v.foto='';delete v.media}if(a==='twee'){v.opties=['Waar','Niet waar'];v.goed=0}if(a==='vier'){while(v.opties.length<4)v.opties.push('')}
+  await sla();if(a==='weg'||a==='mediaweg')await ruim();draw()};
+async function ruim(){const nog=new Set(V.map(v=>v.media&&v.media.id));for(const k of await mediaLijst())if(!nog.has(k)){await mediaWeg(k);U.delete(k)}}
+const bestand=(accept,f)=>{const x=document.createElement('input');x.type='file';x.accept=accept;x.hidden=true;document.body.append(x);x.onchange=()=>{const y=x.files[0];x.remove();if(y)f(y)};x.click()};
+const kies=v=>bestand('image/*,video/*',async f=>{try{zeg('Even laden…');let blob,type;const u=URL.createObjectURL(f);
+  if(f.type.startsWith('video')||/\.(mp4|mov|webm|m4v)$/i.test(f.name)){type='video';blob=f;await new Promise((ok,no)=>{const t=document.createElement('video');t.preload='auto';t.muted=true;const uit=setTimeout(()=>no(Error('v')),15000);t.onloadeddata=()=>{clearTimeout(uit);t.videoWidth?ok():no(Error('v'))};t.onerror=()=>{clearTimeout(uit);no(Error('v'))};t.src=u})}
+  else{type='foto';const im=new Image;im.src=u;await im.decode();const k=Math.min(1,1920/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+  URL.revokeObjectURL(u);const id=nieuwId();await mediaZet(id,blob);v.media={id,type};v.foto='';await sla();await ruim();draw();navigator.storage?.persist?.()}
+  catch(e){zeg(e.message==='v'?'Deze video kan de browser niet afspelen. Maak er een mp4 (H.264) van.':e.name==='QuotaExceededError'?'Geen ruimte meer op deze computer.':'Dit bestand lukt niet. Gebruik een jpg, png of mp4.')}});
+// één bestand met alle vragen, foto's en video's: [lengte][json][media achter elkaar]
+document.getElementById('bw').onclick=async()=>{await sla();const media=[],delen=[];for(const v of V)if(v.media&&!media.some(x=>x.id===v.media.id)){const b=await mediaGet(v.media.id);if(b){media.push({id:v.media.id,type:b.type,size:b.size});delen.push(b)}}
+  const kop=new TextEncoder().encode(JSON.stringify({quiz:1,vragen:V,media})),n=new Uint32Array([kop.length]),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([n,kop,...delen]));a.download='mijn-quizvragen.quiz';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);zeg('Bestand staat bij je downloads')};
+document.getElementById('hl').onclick=()=>bestand('.quiz',async f=>{try{const n=new Uint32Array(await f.slice(0,4).arrayBuffer())[0];if(n>5e6)throw 0;const k=JSON.parse(await f.slice(4,4+n).text());if(!k.quiz||!Array.isArray(k.vragen))throw 0;binnen={f,k,p:4+n};keus.firstElementChild.textContent=`${k.vragen.length} vragen gevonden. Wat wil je doen?`;keus.hidden=false}catch(e){zeg('Dit is geen quizbestand')}});
+keus.onclick=async e=>{const w=e.target.dataset.k;if(!w)return;keus.hidden=true;if(w==='nee')return;const{f,k}=binnen;let p=binnen.p;zeg('Even laden…');const nw=new Map();
+  try{for(const x of k.media||[]){const id=nieuwId();await mediaZet(id,new Blob([await f.slice(p,p+x.size).arrayBuffer()],{type:/^(image|video)\//.test(x.type)?x.type:'video/mp4'}));nw.set(x.id,id);p+=x.size}
+  const s=(x,l)=>String(x??'').slice(0,l),lijst=k.vragen.map(v=>{const o=(Array.isArray(v.opties)?v.opties:['','']).slice(0,4).map(x=>s(x,90));return{ronde:s(v.ronde,40),vraag:s(v.vraag,300),opties:o,goed:v.goed>=0&&v.goed<o.length?v.goed|0:0,tijd:Math.min(120,Math.max(5,+v.tijd||20)),uitleg:s(v.uitleg,300),emoji:s(v.emoji,40),foto:s(v.foto,60),dubbel:!!v.dubbel,...(v.media&&nw.has(v.media.id)?{media:{id:nw.get(v.media.id),type:v.media.type==='video'?'video':'foto'}}:{})}});
+  V=w==='ver'?lijst:[...V,...lijst];await sla();await ruim();draw()}catch(x){zeg('Openen is niet gelukt. Is er genoeg ruimte op deze computer?')}};
+draw();
+</script></body></html>

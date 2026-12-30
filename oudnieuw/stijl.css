@@ -1,0 +1,14 @@
+@font-face{font-family:Titan;src:url(titan.woff2)}
+@font-face{font-family:Figtree;src:url(figtree.woff2);font-weight:300 900}
+:root{color-scheme:dark;--bg:#2b0a1d;--diep:#1c0512;--vlak:#451530;--ink:#fff5ec;--zacht:#e2b9c6;--rood:#ff5a47;--a:#c92350;--b:#08766f;--c:#a95400;--d:#5b48c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,.t{font-family:Titan,Figtree,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;background:var(--rood);color:#24040f;font-weight:800;padding:12px 22px;min-height:46px}
+button.stil,a.stil{background:var(--vlak);color:var(--ink);font-weight:650;text-decoration:none;border-radius:14px;padding:11px 18px;display:inline-block}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,select,textarea{background:var(--diep);border:2px solid #7a3c57;border-radius:12px;padding:11px 14px;font-size:17px;width:100%}
+.k0{background:var(--a)}.k1{background:var(--b)}.k2{background:var(--c)}.k3{background:var(--d)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

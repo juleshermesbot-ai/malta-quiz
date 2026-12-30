@@ -1,0 +1,312 @@
+[
+ {
+  "ronde": "Oud en nieuw",
+  "vraag": "Wat eten Spanjaarden om middernacht, bij elke klokslag één?",
+  "opties": [
+   "Olijven",
+   "Amandelen",
+   "Druiven",
+   "Churros"
+  ],
+  "goed": 2,
+  "tijd": 20,
+  "uitleg": "Twaalf druiven bij twaalf klokslagen. Dat brengt geluk voor elke maand van het jaar.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Oud en nieuw",
+  "vraag": "In welk van deze landen begint het nieuwe jaar het eerst?",
+  "opties": [
+   "Kiribati",
+   "Nieuw-Zeeland",
+   "Japan",
+   "Australië"
+  ],
+  "goed": 0,
+  "tijd": 20,
+  "uitleg": "Op een deel van Kiribati is het al 2027 als het bij ons nog 11 uur in de ochtend is op 31 december.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Oud en nieuw",
+  "vraag": "Naar welke Romeinse god is januari genoemd?",
+  "opties": [
+   "Jupiter",
+   "Janus",
+   "Mars",
+   "Neptunus"
+  ],
+  "goed": 1,
+  "tijd": 20,
+  "uitleg": "Janus had twee gezichten: één keek terug, één keek vooruit.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Oud en nieuw",
+  "vraag": "Waar was in 1960 de eerste nieuwjaarsduik van Nederland?",
+  "opties": [
+   "Scheveningen",
+   "Texel",
+   "Domburg",
+   "Zandvoort"
+  ],
+  "goed": 3,
+  "tijd": 20,
+  "uitleg": "Scheveningen werd de bekendste, maar Zandvoort was eerder.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Oud en nieuw",
+  "vraag": "Uit welk land komt Auld Lang Syne, het lied dat veel mensen om middernacht zingen?",
+  "opties": [
+   "Ierland",
+   "Schotland",
+   "Amerika",
+   "Engeland"
+  ],
+  "goed": 1,
+  "tijd": 20,
+  "uitleg": "De Schotse dichter Robert Burns schreef de bekende tekst op in 1788.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Dit was 2026",
+  "vraag": "Welk land won het Eurovisie Songfestival van 2026?",
+  "opties": [
+   "Finland",
+   "Israël",
+   "Australië",
+   "Bulgarije"
+  ],
+  "goed": 3,
+  "tijd": 20,
+  "uitleg": "Dara won in Wenen met Bangaranga. Het was de eerste zege ooit voor Bulgarije.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Dit was 2026",
+  "vraag": "Hoeveel gouden medailles won Nederland op de Winterspelen van 2026?",
+  "opties": [
+   "10",
+   "6",
+   "8",
+   "13"
+  ],
+  "goed": 0,
+  "tijd": 20,
+  "uitleg": "Tien keer goud. Een record: het oude record was acht.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Dit was 2026",
+  "vraag": "Wie werd wereldkampioen voetbal in 2026?",
+  "opties": [
+   "Argentinië",
+   "Frankrijk",
+   "Spanje",
+   "Engeland"
+  ],
+  "goed": 2,
+  "tijd": 20,
+  "uitleg": "Spanje won de finale met 1-0 van Argentinië, na verlenging.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Dit was 2026",
+  "vraag": "Wie werd topscorer van het WK voetbal 2026?",
+  "opties": [
+   "Erling Haaland",
+   "Kylian Mbappé",
+   "Lionel Messi",
+   "Harry Kane"
+  ],
+  "goed": 1,
+  "tijd": 20,
+  "uitleg": "Mbappé maakte 10 doelpunten en was voor de tweede keer op rij topscorer.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Dit was 2026",
+  "vraag": "Wat mag je deze jaarwisseling thuis nog wél afsteken?",
+  "opties": [
+   "Vuurpijlen",
+   "Rotjes",
+   "Sterretjes",
+   "Een cake"
+  ],
+  "goed": 2,
+  "tijd": 20,
+  "uitleg": "Dit is de eerste jaarwisseling met het landelijke vuurwerkverbod. Alleen licht F1-vuurwerk mag nog.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Plaatjesronde",
+  "vraag": "Van welk land is deze vlag?",
+  "opties": [
+   "Ierland",
+   "Ivoorkust",
+   "India",
+   "Italië"
+  ],
+  "goed": 1,
+  "tijd": 20,
+  "uitleg": "Instinker! De Ierse vlag is precies andersom: groen, wit, oranje.",
+  "foto": "vlag1.svg",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Plaatjesronde",
+  "vraag": "Welke film is dit?",
+  "opties": [
+   "Home Alone",
+   "The Grinch",
+   "Elf",
+   "Die Hard"
+  ],
+  "goed": 0,
+  "tijd": 20,
+  "uitleg": "Kevin alleen thuis, met kerst en twee inbrekers.",
+  "foto": "",
+  "emoji": "👦🏠🎄🦹🦹",
+  "dubbel": false
+ },
+ {
+  "ronde": "Plaatjesronde",
+  "vraag": "In Nederland is het middernacht. Hoe laat is het dan in New York?",
+  "opties": [
+   "3 uur in de middag",
+   "8 uur in de avond",
+   "6 uur in de avond",
+   "6 uur in de ochtend"
+  ],
+  "goed": 2,
+  "tijd": 20,
+  "uitleg": "Daar is het zes uur vroeger. Zij moeten dus nog even wachten.",
+  "foto": "klok.svg",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Plaatjesronde",
+  "vraag": "Van welk land is deze vlag?",
+  "opties": [
+   "Finland",
+   "Letland",
+   "Litouwen",
+   "Estland"
+  ],
+  "goed": 3,
+  "tijd": 20,
+  "uitleg": "Blauw, zwart en wit: Estland.",
+  "foto": "vlag2.svg",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Plaatjesronde",
+  "vraag": "Welke film is dit?",
+  "opties": [
+   "Chicken Run",
+   "Ratatouille",
+   "Finding Nemo",
+   "Stuart Little"
+  ],
+  "goed": 1,
+  "tijd": 20,
+  "uitleg": "De rat Remy kookt in een restaurant in Parijs.",
+  "foto": "",
+  "emoji": "🐀👨‍🍳🍲🗼",
+  "dubbel": false
+ },
+ {
+  "ronde": "Waar of niet waar",
+  "vraag": "2027 is een schrikkeljaar.",
+  "opties": [
+   "Waar",
+   "Niet waar"
+  ],
+  "goed": 1,
+  "tijd": 12,
+  "uitleg": "Het volgende schrikkeljaar is 2028.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Waar of niet waar",
+  "vraag": "Een octopus heeft drie harten.",
+  "opties": [
+   "Waar",
+   "Niet waar"
+  ],
+  "goed": 0,
+  "tijd": 12,
+  "uitleg": "Twee voor de kieuwen en één voor de rest van het lijf.",
+  "foto": "",
+  "emoji": "🐙",
+  "dubbel": false
+ },
+ {
+  "ronde": "Waar of niet waar",
+  "vraag": "Vanaf de maan kun je de Chinese Muur met het blote oog zien.",
+  "opties": [
+   "Waar",
+   "Niet waar"
+  ],
+  "goed": 1,
+  "tijd": 12,
+  "uitleg": "Een bekende fabel. De muur is lang, maar veel te smal.",
+  "foto": "",
+  "emoji": "🌕",
+  "dubbel": false
+ },
+ {
+  "ronde": "Waar of niet waar",
+  "vraag": "2027 is een priemgetal.",
+  "opties": [
+   "Waar",
+   "Niet waar"
+  ],
+  "goed": 0,
+  "tijd": 15,
+  "uitleg": "Je kunt 2027 alleen delen door 1 en door zichzelf.",
+  "foto": "",
+  "emoji": "",
+  "dubbel": false
+ },
+ {
+  "ronde": "Waar of niet waar",
+  "vraag": "In een dichte champagnefles is de druk hoger dan in een autoband.",
+  "opties": [
+   "Waar",
+   "Niet waar"
+  ],
+  "goed": 0,
+  "tijd": 15,
+  "uitleg": "Ongeveer 6 bar in de fles, tegen ruim 2 bar in de band. Dus richt de kurk nooit op iemand. Proost!",
+  "foto": "",
+  "emoji": "🍾",
+  "dubbel": true
+ }
+]

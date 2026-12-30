@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Oud & Nieuw Quiz</title><link rel="stylesheet" href="stijl.css">
+<style>
+main{min-height:100dvh;display:flex;flex-direction:column;padding:18px;max-width:560px;margin:auto;gap:16px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+h1{font-size:44px}h2{font-size:27px}
+form{display:grid;gap:16px;text-align:left}#naam{font-size:22px;font-weight:700;padding:15px}
+.av{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.av button{background:var(--vlak);font-size:26px;padding:0;min-height:52px;line-height:1}.av [aria-pressed=true]{background:var(--ink)}
+.balk{display:flex;gap:10px;align-items:center;font-weight:750}.balk b{margin-left:auto;font-variant-numeric:tabular-nums}
+.balk span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.groot{font-size:76px;line-height:1.1}.fout{color:#ff9d90;min-height:1.4em;font-weight:700;margin:0}
+.opt{display:grid;gap:12px;flex:1;grid-auto-rows:1fr}.opt button{color:#fff;font-size:21px;text-align:left;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;line-height:1.2;overflow-wrap:anywhere}
+.opt i{font:400 30px Titan;flex:none;width:34px}.opt .n{opacity:.28}
+.tijd{height:10px;border-radius:9px;background:var(--vlak);overflow:hidden}.tijd div{height:100%;background:var(--rood);transform-origin:left}
+body.goed{background:#075e58}body.mis{background:#1c0512}p{margin:0}
+#net{position:fixed;inset:auto 0 0;background:#fff5ec;color:#24040f;text-align:center;padding:10px;font-weight:700}
+.code{text-transform:uppercase}
+</style></head><body><main id="m"></main><div id="net" hidden>Even geen verbinding, ik probeer het opnieuw…</div>
+<script type="module">
+import{db as maak,ref,set,get,onValue,onDisconnect,serverTimestamp,esc,nieuwId}from'./data.js';
+const m=document.getElementById('m'),net=document.getElementById('net'),AV=['🥂','🎆','🦊','🐸','🦄','🐙','🐷','🦖','🍩','🤠','👻','🦁'],L='ABCD',db=maak();
+let code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,''),id=null,off=0,S=null,me=null,ans=null,ansQ=null,stopA,key='',av=AV[Math.random()*AV.length|0],verbonden=false,meRef,los=[];
+const P=p=>ref(db,'oudnieuw/'+code+'/'+p),now=()=>Date.now()+off,ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const tijd=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('tijd')),ms))]);
+onValue(ref(db,'.info/serverTimeOffset'),s=>off=s.val()||0);
+onValue(ref(db,'.info/connected'),s=>{verbonden=!!s.val();if(verbonden){net.hidden=true;if(id&&me)aan()}else setTimeout(()=>net.hidden=verbonden,2500)});
+const aan=()=>{const r=P('players/'+id+'/on');onDisconnect(r).set(false).catch(()=>{});set(r,true).catch(()=>{})};
+function forget(){los.forEach(f=>f());los=[];stopA&&stopA();stopA=null;ls('quiz-'+code,null);id=me=S=ans=ansQ=null;join()}
+function join(){document.body.className='';key='';m.innerHTML=`<div class="mid"><h1>Oud & Nieuw Quiz</h1><form>${code.length===5?'':'<label for="cd">Code van het grote scherm</label><input id="cd" class="code" maxlength="5" autocomplete="off">'}<label for="naam">Je naam of teamnaam</label><input id="naam" maxlength="18" autocomplete="off" enterkeyhint="go"><span>Kies je poppetje</span><div class="av">${AV.map(a=>`<button type="button" aria-label="Poppetje ${a}" aria-pressed="${a===av}">${a}</button>`).join('')}</div><p class="fout" role="alert"></p><button>Ik doe mee</button></form></div>`;
+  const f=m.querySelector('form'),err=f.querySelector('.fout'),knop=f.lastElementChild;
+  f.querySelector('.av').onclick=e=>{const b=e.target.closest('button');if(!b)return;av=b.textContent;f.querySelectorAll('.av button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  f.onsubmit=async e=>{e.preventDefault();const name=f.naam.value.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,18),c=f.cd?f.cd.value.toUpperCase().replace(/[^A-Z]/g,''):code;
+    if(c.length!==5)return err.textContent='De code heeft 5 letters';if(!name)return err.textContent='Vul een naam in';
+    knop.disabled=true;err.textContent='';const oud=code;code=c;
+    try{if(!(await tijd(get(P('state')),9000)).exists())throw Error('Deze quiz bestaat niet. Klopt de code?');
+      const pl=(await tijd(get(P('players')),9000)).val()||{};if(Object.values(pl).some(p=>String(p.name).toLowerCase()===name.toLowerCase()))throw Error('Die naam is al bezet');
+      const n=nieuwId();await tijd(set(P('players/'+n),{name,av,t:serverTimestamp(),on:true}),9000);id=n;ls('quiz-'+code,id);live()}
+    catch(x){err.textContent=x.message==='tijd'?'Geen verbinding. Heb je internet?':/permission/i.test(x.message)?'De quiz staat nog op slot. Vraag de quizmaster.':x.message;if(f.cd)code=oud;knop.disabled=false}}}
+function live(){let gezien=false;los.push(onValue(P('players/'+id),s=>{me=s.val();if(!me||!me.name){if(gezien||s.val()===null)forget();return}if(!gezien){gezien=true;aan()}teken()},()=>forget()),
+  onValue(P('state'),s=>{S=s.val();if(!S){m.innerHTML='<div class="mid"><h1>De quiz is gestopt</h1></div>';key='';return}
+    if(S.qi!==ansQ){ansQ=S.qi;ans=null;stopA&&stopA();stopA=null;if(S.qi>=0)stopA=onValue(P('answers/'+S.qi+'/'+id),x=>{ans=x.exists()?x.val().i:null;teken()})}teken()}))}
+function teken(){if(S&&me)draw(S)}
+function draw(s){const st=(s.stand&&s.stand[id])||{s:0,d:0,r:0},k=s.phase+s.qi+'|'+ans+'|'+(s.phase==='question'?'':st.s+'.'+st.r);if(k===key)return;key=k;document.body.className=s.phase==='reveal'?(st.ok?'goed':'mis'):'';
+  const top=`<div class="balk"><span>${esc(me.av)}</span><span>${esc(me.name)}</span><b>${+st.s} punten</b></div>`,of=s.n||1;let h='';
+  if(s.phase==='lobby')h=`<div class="mid"><div class="groot">${esc(me.av)}</div><h1>Je doet mee!</h1><p>Staat je naam op het grote scherm? Dan ben je klaar voor de start.</p></div>`;
+  if(s.phase==='ready')h=`<div class="mid"><p>Vraag ${s.qi+1} van ${+s.total}${s.q.dubbel?', dubbele punten!':''}</p><h2>${esc(s.q.vraag)}</h2><p>Hou je duim klaar…</p></div>`;
+  if(s.phase==='kijk')h=`<div class="mid"><div class="groot">🎬</div><h1>Kijk goed!</h1><h2>${esc(s.q.vraag)}</h2><p>Eerst de video op het grote scherm, daarna mag je antwoorden.</p></div>`;
+  if(s.phase==='question')h=`<h2 style="font-size:21px">${esc(s.q.vraag)}</h2><div class="tijd"><div></div></div><div class="opt">${s.q.opties.map((o,i)=>`<button class="k${i}" data-i="${i}" ${ans!=null?'disabled style="opacity:'+(ans===i?1:.25)+'"':''}><i>${L[i]}</i>${esc(o)}</button>`).join('')}</div>${ans!=null?'<p style="text-align:center;font-weight:750">Antwoord staat vast. Wachten op de rest…</p>':''}`;
+  if(s.phase==='reveal')h=`<div class="mid"><div class="groot">${st.ok?'🎉':ans==null?'⏰':'💨'}</div><h1>${st.ok?'Goed!':ans==null?'Te laat':'Helaas'}</h1><h2>${st.ok?'+'+(+st.d)+' punten':'Het was: '+esc(s.q.opties[s.goed])}</h2><p>Je staat ${+st.r}e van de ${+of}</p></div>`;
+  if(s.phase==='score')h=`<div class="mid"><p>Je staat op plek</p><div class="t groot">${+st.r||'-'}</div><p>van de ${+of}. Kijk op het grote scherm!</p></div>`;
+  if(s.phase==='end'){const eind=top+`<div class="mid"><div class="groot">${['🥇','🥈','🥉'][st.r-1]||'🥂'}</div><h1>${st.r===1?'Gewonnen!':(+st.r)+'e plek'}</h1><h2>${+st.s} punten</h2><p>Gelukkig nieuwjaar!</p></div>`;
+    m.innerHTML='<div class="mid"><div class="groot">🥁</div><h1>Wie wint er?</h1><p>Kijk op het grote scherm!</p></div>';setTimeout(()=>{if(key===k)m.innerHTML=eind},5000);return}
+  m.innerHTML=top+h;const left=Math.max(1,(s.end||0)-now());
+  const t=m.querySelector('.tijd div');if(t)t.animate([{transform:`scaleX(${Math.min(1,left/(s.q.tijd*1000))})`},{transform:'scaleX(0)'}],{duration:left,fill:'forwards'});
+  const o=m.querySelector('.opt');if(o&&ans==null)o.onclick=e=>{const b=e.target.closest('button');if(!b||ans!=null)return;navigator.vibrate&&navigator.vibrate(40);set(P('answers/'+s.qi+'/'+id),{i:+b.dataset.i,t:serverTimestamp()}).catch(()=>{})}}
+if(code.length===5)id=ls('quiz-'+code);id?live():join();
+</script></body></html>
