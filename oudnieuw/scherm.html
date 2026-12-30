@@ -11,7 +11,7 @@ button,a.stil{font-size:1.25rem!important;padding:.75rem 1.5rem!important;min-he
 .pl{display:flex;flex-wrap:wrap;gap:.8rem;overflow:auto;align-content:flex-start}.pl button{background:var(--vlak);color:var(--ink);font-size:1.7rem!important;border-radius:9rem;animation:pop .35s}.pl .uit{opacity:.45}.pl button:hover{text-decoration:line-through}
 @keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.1)}}
 .kop{display:flex;align-items:center;gap:1.4rem;color:var(--zacht);font-weight:700}.kop b{color:#24040f;background:var(--rood);border-radius:9rem;padding:.2rem 1.1rem}.kop span:last-child{margin-left:auto}
-.v{font-size:4rem;text-align:center}.v.lang{font-size:3rem}
+.v{font-size:4rem;text-align:center}.v.lang{font-size:3rem}.v.xl{font:750 2.1rem/1.25 Figtree;max-width:92rem;margin:0 auto}
 .beeld{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:3rem}.beeld img{height:100%;max-width:70%;object-fit:contain;border-radius:1.2rem}.beeld video{height:100%;max-width:100%;border-radius:1.2rem;background:#000}.emo{font-size:10rem;line-height:1.1;letter-spacing:.08em}
 .tel{width:10rem;height:10rem;border-radius:50%;display:grid;place-items:center;background:var(--vlak);font:400 5rem Titan;flex:none;font-variant-numeric:tabular-nums}.tel.haast{background:var(--rood);color:#24040f}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}.opt div{border-radius:1.4rem;padding:1.3rem 1.8rem;font-size:2.4rem;font-weight:750;line-height:1.15;display:flex;gap:1.4rem;align-items:center;min-height:7rem;color:#fff;transition:opacity .4s}.opt i{font:400 3rem Titan}.opt u{margin-left:auto;text-decoration:none;font-family:Titan;font-weight:400;font-size:2.6rem}
@@ -59,7 +59,7 @@ const qr=u=>{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({
 const chips=()=>s.players.length?s.players.slice().reverse().map(p=>`<button data-id="${esc(p.id)}" title="Klik om te verwijderen" class="${p.on?'':'uit'}">${esc(p.av)} ${esc(p.name)}</button>`).join(''):'<span style="color:var(--zacht)">Nog niemand binnen. Wie is de eerste?</span>';
 const media=q=>q.media&&MEDIA.get(q.media.id)?(q.media.type==='video'?`<video src="${MEDIA.get(q.media.id)}" playsinline controls></video>`:`<img src="${MEDIA.get(q.media.id)}" alt="">`):q.foto?`<img src="fotos/${encodeURIComponent(q.foto)}" alt="">`:q.emoji?`<span class="emo">${esc(q.emoji)}</span>`:'';
 const kop=()=>`<div class="kop"><b>${esc(s.q.ronde||'Quiz')}</b><span>Vraag ${s.qi+1} van ${s.total}</span>${s.q.dubbel?'<b>Dubbele punten!</b>':''}<span class="aw"></span></div>`;
-const vr=()=>`<h1 class="v ${s.q.vraag.length>75?'lang':''}">${esc(s.q.vraag)}</h1>`;
+const vr=()=>`<h1 class="v ${s.q.vraag.length>150?'xl':s.q.vraag.length>75?'lang':''}">${esc(s.q.vraag)}</h1>`;
 function knop(t,extra=''){K.innerHTML=extra+`<button class="stil" id="gl">Geluid ${geluid?'aan':'uit'}</button><button class="stil" id="vs">Volledig scherm</button>`+(t?`<button id="nx">${t}</button>`:'')}
 document.querySelector('footer').onclick=e=>{const i=e.target.id;if(i==='nx')next();if(i==='gl'){geluid=!geluid;e.target.textContent='Geluid '+(geluid?'aan':'uit')}
   if(i==='vs')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
