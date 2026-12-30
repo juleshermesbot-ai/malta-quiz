@@ -23,12 +23,12 @@ button,a.stil{font-size:1.25rem!important;padding:.75rem 1.5rem!important;min-he
 .rest{text-align:center;color:var(--zacht);font-size:1.5rem}
 </style></head><body><canvas></canvas><main id="m"></main><footer><span class="g"></span><span class="kn" style="display:contents"></span></footer>
 <script src="qrcode.js"></script><script type="module">
-import{db as maak,ref,set,remove,onValue,laad,mist,mediaGet,esc}from'./data.js';
+import{db as maak,ref,set,remove,onValue,mist,esc,Q,mijnCode,bestaat,vragenLijst,ophalen,speelt,poets,letters}from'./data.js';
 // ---- spelleiding: dit scherm bepaalt alles, Firebase geeft het door aan de telefoons ----
 const db=maak(),MEDIA=new Map();let V=[],spelers={},antw={},off=0,stopA,verb=true,fout='',G=null;
 const nu=()=>Date.now()+off,R=p=>ref(db,'oudnieuw/'+G.code+(p?'/'+p:''));
 try{const g=JSON.parse(localStorage.quizspel);if(Date.now()-g.at<12*36e5)G=g}catch(e){}
-G=G||{code:Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPRSTUVWXYZ'[x%23]).join(''),phase:'lobby',qi:-1,st:{}};
+G=G||{code:letters(5),phase:'lobby',qi:-1,st:{}};
 const lijst=()=>Object.entries(spelers).filter(([,p])=>p&&p.name).map(([id,p])=>({id,name:String(p.name),av:String(p.av),t:p.t,on:p.on,score:0,delta:0,ok:false,...G.st[id]})).sort((a,b)=>b.score-a.score||a.t-b.t).map((p,_,a)=>({...p,rank:1+a.filter(o=>o.score>p.score).length}));
 const q=()=>V[G.qi],isVid=v=>v&&v.media&&v.media.type==='video';
 function zicht(){const v=q(),pl=lijst(),toon=v&&G.phase!=='lobby'&&G.phase!=='end';return{phase:G.phase,qi:G.qi,total:V.length,q:toon?v:null,players:pl,answered:pl.filter(p=>antw[p.id]).length,
@@ -47,7 +47,7 @@ let bezig=false;async function next(){if(bezig)return;bezig=true;setTimeout(()=>
 function klok(){if(!G.end||nu()<G.end)return;G.end=0;if(G.phase==='ready')isVid(q())?naar('kijk'):start();else if(G.phase==='question')onthul()}
 function opnieuw(){G.st={};G.qi=-1;luister();remove(R('answers')).catch(()=>{});naar('lobby')}
 function leeg(){remove(R('players')).catch(()=>{});opnieuw()}
-const link=()=>location.href.replace(/scherm\.html.*$/,'')+'?c='+G.code;
+const link=()=>location.href.replace(/scherm(\.html)?([?#].*)?$/,'')+'?c='+G.code;
 // ---- tekenen ----
 const m=document.getElementById('m'),GT=document.querySelector('.g'),K=document.querySelector('.kn'),L='ABCD';
 let s=null,key='',tick=0,geluid=true,ac,vuur=false;
@@ -79,9 +79,20 @@ function draw(){const k=s.phase+s.qi;if(k===key){if(s.phase==='lobby'){m.querySe
 }
 setInterval(()=>{if(!s)return;klok();const t=m.querySelector('.tel');if(t){const n=Math.max(0,Math.ceil((G.end-nu())/1000));t.textContent=n;const h=s.phase==='question'&&n<=5;t.classList.toggle('haast',h);if(h&&n&&n!==tick){tick=n;snd(880,.07,0,'square',.05)}}
   const c=m.querySelector('.klok');if(c){const d=new Date,early=d.getMonth()===0&&d.getDate()<3,y=d.getFullYear()+1,r=Math.max(0,(new Date(y,0,1)-d)/1000|0),p=x=>String(x).padStart(2,'0');c.innerHTML=early?`Gelukkig ${y-1}!`:`Nog <b>${p(r/3600|0)}:${p((r/60|0)%60)}:${p(r%60)}</b> tot ${y}`}},200);
-const binnen=()=>fout||s.players.length+(s.players.length===1?' speler':' spelers')+' binnen, '+s.total+' vragen';
-V=(await laad()).filter(v=>!mist(v));for(const v of V)if(v.media){const b=await mediaGet(v.media.id).catch(()=>null);if(b)MEDIA.set(v.media.id,URL.createObjectURL(b))}
-if(G.qi>=V.length)Object.assign(G,{phase:'lobby',qi:-1,st:{},end:0});
+const binnen=()=>fout||mediaFout||s.players.length+(s.players.length===1?' speler':' spelers')+' binnen, '+s.total+' vragen';
+// ---- vragen en media ophalen ----
+let qc=mijnCode(),mediaFout='',vol=0;
+const melding=(t,x='')=>{m.innerHTML=`<div style="margin:auto;text-align:center;max-width:62rem"><h1 class="v">${t}</h1>${x}</div>`};
+if(qc&&!await bestaat(qc).catch(()=>true))qc='';
+if(!qc)await new Promise(ok=>{melding('Welke quiz wil je spelen?','<form style="display:grid;gap:1.4rem;margin-top:2.4rem"><label for="qc">Vul je geheime quizcode in (10 letters)</label><input id="qc" autocomplete="off" spellcheck="false" style="font-size:2.4rem;text-align:center;text-transform:uppercase"><button>Open mijn quiz</button><span role="alert" style="min-height:1.5em"></span><a class="stil" href="bewerk.html">Ik heb nog geen quiz, maak er een</a></form>');
+  m.querySelector('form').onsubmit=async e=>{e.preventDefault();const c=poets(e.target.qc.value),z=m.querySelector('[role=alert]');if(c.length!==10)return z.textContent='De quizcode heeft 10 letters';z.textContent='Zoeken…';
+    try{if(await bestaat(c)){mijnCode(c);qc=c;ok()}else z.textContent='Deze quizcode bestaat niet'}catch(x){z.textContent='Geen verbinding met de database'}}});
+async function neem(o){const mij=++vol,W=vragenLijst(o).filter(v=>!mist(v)),mis=[];const nieuw=W.filter(v=>v.media&&!MEDIA.has(v.media.id));
+  for(const v of nieuw){const laat=f=>{const t=`Foto's en video's ophalen: ${nieuw.indexOf(v)+1} van ${nieuw.length} (${Math.round(f*100)}%)`;if(klaar)mediaFout=t,teken();else melding(t)};laat(0);
+    try{const b=await ophalen(qc,v.media.id,laat),u=URL.createObjectURL(b);if(v.media.type==='video'&&!await speelt(u))throw Error('speelt niet');MEDIA.set(v.media.id,u)}catch(e){mis.push(W.indexOf(v)+1)}if(mij!==vol)return}
+  if(klaar&&G.phase!=='lobby')return;V=W;mediaFout=mis.length?`Let op: foto of video bij vraag ${mis.join(', ')} werkt niet op deze laptop`:'';if(klaar){stuur();teken()}}
+let klaar=false;melding('Je quiz wordt opgehaald…');
+await new Promise(ok=>onValue(Q(qc,'vragen'),x=>{if(!klaar)neem(x.val()).then(ok);else if(G.phase==='lobby')neem(x.val())},()=>melding('De database staat op slot')));klaar=true;
 onValue(ref(db,'.info/serverTimeOffset'),x=>off=x.val()||0);
 onValue(ref(db,'.info/connected'),x=>{const w=!!x.val();if(w&&!verb)stuur();verb=w});
 teken();stuur();luister();onValue(R('players'),x=>{spelers=x.val()||{};if(G.phase==='lobby'&&!fout)stuur();teken()},()=>{});

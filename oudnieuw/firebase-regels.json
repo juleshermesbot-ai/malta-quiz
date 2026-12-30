@@ -4,26 +4,77 @@
       "$code": {
         ".read": "$code.matches(/^[A-Z]{5}$/)",
         ".write": "$code.matches(/^[A-Z]{5}$/)",
-        "state": { ".validate": "newData.hasChildren(['phase', 'qi'])" },
+        "state": {
+          ".validate": "newData.hasChildren(['phase', 'qi'])"
+        },
         "players": {
           "$id": {
             ".validate": "$id.length <= 32 && newData.child('name').isString() && newData.child('name').val().length <= 18 && newData.child('name').val().length > 0 && newData.child('av').isString() && newData.child('av').val().length <= 8",
-            "name": { ".validate": true }, "av": { ".validate": true },
-            "t": { ".validate": "newData.isNumber()" }, "on": { ".validate": "newData.isBoolean()" },
-            "$x": { ".validate": false }
+            "name": {
+              ".validate": true
+            },
+            "av": {
+              ".validate": true
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "on": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$x": {
+              ".validate": false
+            }
           }
         },
         "answers": {
           "$q": {
             "$id": {
               ".validate": "!data.exists() && newData.hasChildren(['i', 't'])",
-              "i": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
-              "t": { ".validate": "newData.val() === now" },
-              "$x": { ".validate": false }
+              "i": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+              },
+              "t": {
+                ".validate": "newData.val() === now"
+              },
+              "$x": {
+                ".validate": false
+              }
             }
           }
         },
-        "$x": { ".validate": false }
+        "$x": {
+          ".validate": false
+        }
+      }
+    },
+    "quizzen": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z]{10}$/)",
+        ".write": "$code.matches(/^[A-Z]{10}$/)",
+        "aan": {
+          ".validate": "newData.val() === true"
+        },
+        "vragen": {
+          "$id": {
+            ".validate": "$id.length <= 32 && newData.hasChildren(['vraag', 'opties', 'goed', 'ord']) && newData.child('vraag').isString() && newData.child('vraag').val().length <= 300"
+          }
+        },
+        "media": {
+          "$id": {
+            ".validate": "$id.length <= 32 && newData.hasChildren(['type', 'mime', 'n', 'size']) && newData.child('n').isNumber() && newData.child('n').val() <= 100"
+          }
+        },
+        "stuk": {
+          "$id": {
+            "$n": {
+              ".validate": "newData.isString() && newData.val().length <= 1400000"
+            }
+          }
+        },
+        "$x": {
+          ".validate": false
+        }
       }
     }
   }
