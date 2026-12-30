@@ -31,5 +31,8 @@ export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';')
 const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('oudnieuwquiz',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('media')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 let D;const doe=async(st,m,f)=>{D=D||await open();return new Promise((ok,no)=>{const t=D.transaction(st,m),r=f(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})};
 export const mediaGet=id=>doe('media','readonly',s=>s.get(id)),mediaZet=(id,b)=>doe('media','readwrite',s=>s.put(b,id)),mediaWeg=id=>doe('media','readwrite',s=>s.delete(id));
-export const mist=v=>!String(v.vraag||'').trim()?'de vraag is nog leeg':v.opties.some(o=>!String(o).trim())?'niet alle antwoorden zijn ingevuld':'';
+// soort 'getal': spelers typen zelf een getal. antwoord = het goede getal, eenheid = bijvoorbeeld km
+export const isGetal=v=>!!v&&v.soort==='getal';
+export const metEenheid=(n,v)=>Number(n).toLocaleString('nl-NL')+(v.eenheid?' '+v.eenheid:'');
+export const mist=v=>!String(v.vraag||'').trim()?'de vraag is nog leeg':isGetal(v)?(Number.isInteger(v.antwoord)?'':'het goede getal is nog leeg'):v.opties.some(o=>!String(o).trim())?'niet alle antwoorden zijn ingevuld':'';
 export const nieuwId=()=>crypto.randomUUID().replace(/-/g,'').slice(0,16);

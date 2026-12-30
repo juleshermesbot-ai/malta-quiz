@@ -14,9 +14,10 @@ form{display:grid;gap:16px;text-align:left}#naam{font-size:22px;font-weight:700;
 body.goed{background:#075e58}body.mis{background:#1c0512}p{margin:0}
 #net{position:fixed;inset:auto 0 0;background:#fff5ec;color:#24040f;text-align:center;padding:10px;font-weight:700}
 .code{text-transform:uppercase}
+.getal{display:grid;gap:16px;margin:auto 0}.getal div{display:flex;gap:12px;align-items:center;font:400 30px Titan}.getal span{flex:none}.getal input{font:400 44px Titan;text-align:center;padding:14px}.getal button{font-size:21px;padding:18px}
 </style></head><body><main id="m"></main><div id="net" hidden>Even geen verbinding, ik probeer het opnieuw…</div>
 <script type="module">
-import{db as maak,ref,set,get,onValue,onDisconnect,serverTimestamp,esc,nieuwId}from'./data.js';
+import{db as maak,ref,set,get,onValue,onDisconnect,serverTimestamp,esc,nieuwId,isGetal,metEenheid}from'./data.js';
 const m=document.getElementById('m'),net=document.getElementById('net'),AV=['🥂','🎆','🦊','🐸','🦄','🐙','🐷','🦖','🍩','🤠','👻','🦁'],L='ABCD',db=maak();
 let code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,''),id=null,off=0,S=null,me=null,ans=null,ansQ=null,stopA,key='',av=AV[Math.random()*AV.length|0],verbonden=false,meRef,los=[];
 const P=p=>ref(db,'oudnieuw/'+code+'/'+p),now=()=>Date.now()+off,ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
@@ -44,13 +45,17 @@ function draw(s){const st=(s.stand&&s.stand[id])||{s:0,d:0,r:0},k=s.phase+s.qi+'
   if(s.phase==='lobby')h=`<div class="mid"><div class="groot">${esc(me.av)}</div><h1>Je doet mee!</h1><p>Staat je naam op het grote scherm? Dan ben je klaar voor de start.</p></div>`;
   if(s.phase==='ready')h=`<div class="mid"><p>Vraag ${s.qi+1} van ${+s.total}${s.q.dubbel?', dubbele punten!':''}</p><h2>${esc(s.q.vraag)}</h2><p>Hou je duim klaar…</p></div>`;
   if(s.phase==='kijk')h=`<div class="mid"><div class="groot">🎬</div><h1>Kijk goed!</h1><h2>${esc(s.q.vraag)}</h2><p>Eerst de video op het grote scherm, daarna mag je antwoorden.</p></div>`;
-  if(s.phase==='question')h=`<h2 style="font-size:21px">${esc(s.q.vraag)}</h2><div class="tijd"><div></div></div><div class="opt">${s.q.opties.map((o,i)=>`<button class="k${i}" data-i="${i}" ${ans!=null?'disabled style="opacity:'+(ans===i?1:.25)+'"':''}><i>${L[i]}</i>${esc(o)}</button>`).join('')}</div>${ans!=null?'<p style="text-align:center;font-weight:750">Antwoord staat vast. Wachten op de rest…</p>':''}`;
-  if(s.phase==='reveal')h=`<div class="mid"><div class="groot">${st.ok?'🎉':ans==null?'⏰':'💨'}</div><h1>${st.ok?'Goed!':ans==null?'Te laat':'Helaas'}</h1><h2>${st.ok?'+'+(+st.d)+' punten':'Het was: '+esc(s.q.opties[s.goed])}</h2><p>Je staat ${+st.r}e van de ${+of}</p></div>`;
+  const gt=isGetal(s.q);
+  if(s.phase==='question'&&gt)h=`<h2 style="font-size:21px">${esc(s.q.vraag)}</h2><div class="tijd"><div></div></div>${ans!=null?`<div class="mid"><p>Jouw antwoord</p><div class="t groot" style="font-size:54px">${esc(metEenheid(ans,s.q))}</div><p>Staat vast. Wachten op de rest…</p></div>`:`<form class="getal"><label for="gt">Typ je antwoord, alleen cijfers</label><div><input id="gt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" enterkeyhint="send">${s.q.eenheid?`<span>${esc(s.q.eenheid)}</span>`:''}</div><button disabled>Verstuur</button></form>`}`;
+  if(s.phase==='question'&&!gt)h=`<h2 style="font-size:21px">${esc(s.q.vraag)}</h2><div class="tijd"><div></div></div><div class="opt">${s.q.opties.map((o,i)=>`<button class="k${i}" data-i="${i}" ${ans!=null?'disabled style="opacity:'+(ans===i?1:.25)+'"':''}><i>${L[i]}</i>${esc(o)}</button>`).join('')}</div>${ans!=null?'<p style="text-align:center;font-weight:750">Antwoord staat vast. Wachten op de rest…</p>':''}`;
+  if(s.phase==='reveal'&&gt){const bij=!st.ok&&st.d>0;h=`<div class="mid"><div class="groot">${st.ok?'🎉':ans==null?'⏰':bij?'👌':'💨'}</div><h1>${st.ok?'Precies goed!':ans==null?'Te laat':bij?'Dichtbij!':'Helaas'}</h1>${st.d>0?`<h2>+${+st.d} punten</h2>`:''}<p>Het was <b>${esc(metEenheid(s.antwoord,s.q))}</b>${ans!=null&&!st.ok?', jij zei '+esc(metEenheid(ans,s.q)):''}</p><p>Je staat ${+st.r}e van de ${+of}</p></div>`}
+  if(s.phase==='reveal'&&!gt)h=`<div class="mid"><div class="groot">${st.ok?'🎉':ans==null?'⏰':'💨'}</div><h1>${st.ok?'Goed!':ans==null?'Te laat':'Helaas'}</h1><h2>${st.ok?'+'+(+st.d)+' punten':'Het was: '+esc(s.q.opties[s.goed])}</h2><p>Je staat ${+st.r}e van de ${+of}</p></div>`;
   if(s.phase==='score')h=`<div class="mid"><p>Je staat op plek</p><div class="t groot">${+st.r||'-'}</div><p>van de ${+of}. Kijk op het grote scherm!</p></div>`;
   if(s.phase==='end'){const eind=top+`<div class="mid"><div class="groot">${['🥇','🥈','🥉'][st.r-1]||'🥂'}</div><h1>${st.r===1?'Gewonnen!':(+st.r)+'e plek'}</h1><h2>${+st.s} punten</h2><p>Gelukkig nieuwjaar!</p></div>`;
     m.innerHTML='<div class="mid"><div class="groot">🥁</div><h1>Wie wint er?</h1><p>Kijk op het grote scherm!</p></div>';setTimeout(()=>{if(key===k)m.innerHTML=eind},5000);return}
   m.innerHTML=top+h;const left=Math.max(1,(s.end||0)-now());
   const t=m.querySelector('.tijd div');if(t)t.animate([{transform:`scaleX(${Math.min(1,left/(s.q.tijd*1000))})`},{transform:'scaleX(0)'}],{duration:left,fill:'forwards'});
+  const f=m.querySelector('.getal');if(f){const g=f.querySelector('input'),b=f.querySelector('button');g.oninput=()=>{g.value=g.value.replace(/\D/g,'');b.disabled=!g.value};f.onsubmit=e=>{e.preventDefault();if(!g.value||ans!=null)return;b.disabled=true;navigator.vibrate&&navigator.vibrate(40);g.blur();set(P('answers/'+s.qi+'/'+id),{i:+g.value,t:serverTimestamp()}).catch(()=>{b.disabled=false})}}
   const o=m.querySelector('.opt');if(o&&ans==null)o.onclick=e=>{const b=e.target.closest('button');if(!b||ans!=null)return;navigator.vibrate&&navigator.vibrate(40);set(P('answers/'+s.qi+'/'+id),{i:+b.dataset.i,t:serverTimestamp()}).catch(()=>{})}}
 if(code.length===5)id=ls('quiz-'+code);id?live():join();
 </script></body></html>

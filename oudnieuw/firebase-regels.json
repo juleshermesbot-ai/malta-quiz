@@ -32,7 +32,7 @@
             "$id": {
               ".validate": "!data.exists() && newData.hasChildren(['i', 't'])",
               "i": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
               },
               "t": {
                 ".validate": "newData.val() === now"
